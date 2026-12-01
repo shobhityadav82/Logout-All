@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shobhit Logout — Log out of everything</title>
+  <meta name="description" content="One-click logout from multiple websites. Built by Shobhit." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c1222;
+      --surface: #131b2e;
+      --border: #1e2a45;
+      --text: #e8eef9;
+      --muted: #8b9bb4;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.15);
+      --success: #22c55e;
+      --error: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #6366f1, #2dd4bf);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.4rem;
+    }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .warning {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 1.75rem;
+      text-align: left;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.7rem 1.4rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #4f46e5;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #1a2438;
+    }
+
+    .stats {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stats span strong {
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    ul {
+      list-style: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+      gap: 0.75rem;
+    }
+
+    li:last-child {
+      border-bottom: none;
+    }
+
+    .favicon {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .name {
+      flex: 1;
+      font-weight: 500;
+    }
+
+    .status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      min-width: 60px;
+      text-align: right;
+    }
+
+    .status.pending { color: var(--muted); }
+    .status.ok { color: var(--success); }
+    .status.error { color: var(--error); }
+    .status.running { color: var(--accent); }
+
+    footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    .hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">SHOBHIT LOGOUT</div>
+      <p class="tagline">One page. Many logouts. Built by Shobhit.</p>
+
+      <div class="warning">
+        ⚠️ Many modern sites block cross-origin logouts (CSRF / SameSite cookies). 
+        This tool tries its best, but some services may still stay logged in. 
+        Always verify important accounts manually.
+      </div>
+
+      <div class="controls">
+        <button class="btn-primary" id="startBtn" onclick="startLogout()">Start Logout</button>
+        <button class="btn-secondary" onclick="location.reload()">Reset</button>
+      </div>
+
+      <div class="stats">
+        <span>Total: <strong id="totalCount">0</strong></span>
+        <span>OK: <strong id="okCount">0</strong></span>
+        <span>Error: <strong id="errorCount">0</strong></span>
+      </div>
+    </header>
+
+    <ul id="sitelist"></ul>
+
+    <footer>
+      Made with ❤️ by <strong>Shobhit</strong> · 
+      <a href="https://github.com/superlogout/superlogout.github.io" target="_blank" rel="noopener">Inspired by SuperLogout</a>
+      <br /><br />
+      Want to add a site? Open a PR or edit the list in the source.
+    </footer>
+  </div>
+
+  <script>
+    // ========== Core helpers ==========
+    function cleanup(func, el, delayCleanup) {
+      return function () {
+        if (delayCleanup) {
+          delayCleanup = false;
+          return;
+        }
+        func();
+        if (el && el.parentNode) {
+          el.parentNode.removeChild(el);
+        }
+      };
+    }
+
+    function get(url) {
+      return function (success, error) {
+        const img = document.createElement("img");
+        img.onload = cleanup(success, img);
+        img.onerror = cleanup(error, img);
+        img.className = "hidden";
+        document.body.appendChild(img);
+        img.src = url;
+        return url;
+      };
+    }
+
+    let numPostFrames = 0;
+    function post(url, params = {}, fakeOk = false) {
+      return function (success, error) {
+        const form = document.createElement("form");
+        const iframe = document.createElement("iframe");
+
+        iframe.className = "hidden";
+        iframe.onload = cleanup(cleanup(success, form), iframe, true);
+        iframe.onerror = cleanup(cleanup(error, form), iframe, true);
+        iframe.name = "iframe" + numPostFrames++;
+        document.body.appendChild(iframe);
+
+        form.action = url;
+        form.method = "POST";
+        form.target = iframe.name;
+
+        for (const param in params) {
+          if (params.hasOwnProperty(param)) {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = param;
+            input.value = params[param];
+            form.appendChild(input);
+          }
+        }
+
+        document.body.appendChild(form);
+        form.submit();
+
+        if (fakeOk) success();
+        return url;
+      };
+    }
+
+    function and(one, two) {
+      return function (success, error) {
+        let oneSuccess = false;
+        let twoSuccess = false;
+
+        const oneSuccessFunc = () => {
+          oneSuccess = true;
+          if (twoSuccess) success();
+        };
+        const twoSuccessFunc = () => {
+          twoSuccess = true;
+          if (oneSuccess) success();
+        };
+
+        one(oneSuccessFunc, error);
+        return two(twoSuccessFunc, error);
+      };
+    }
+
+    function extractDomain(url) {
+      try {
+        return new URL(url).hostname;
+      } catch {
+        let domain = url.indexOf("://") > -1 ? url.split("/")[2] : url.split("/")[0];
+        return domain.split(":")[0];
+      }
+    }
+
+    // ========== Site list ==========
+    // Format: [Name, actionFunction]
+    // Add more sites here if you find working logout URLs
+    const sites = [
+      ["Amazon", get("https://www.amazon.com/gp/flex/sign-out.html?action=sign-out")],
+      ["Apple", get("https://appleid.apple.com/account/signout")],
+      ["Baidu", get("https://passport.baidu.com/?logout&u=https://www.baidu.com")],
+      ["Dropbox", get("https://www.dropbox.com/logout")],
+      ["eBay", get("https://signin.ebay.com/ws/eBayISAPI.dll?SignIn")],
+      ["GitHub", get("https://github.com/logout")],
+      ["Google", get("https://accounts.google.com/Logout")],
+      ["Gmail", get("https://mail.google.com/mail/?logout")],
+      ["Microsoft / Office 365", get("https://login.microsoftonline.com/logout.srf")],
+      ["Netflix", get("https://www.netflix.com/Logout")],
+      ["Spotify", get("https://www.spotify.com/logout/")],
+      ["Steam Community", get("https://steamcommunity.com/?action=doLogout")],
+      ["Steam Store", get("https://store.steampowered.com/logout/")],
+      ["Tumblr", get("https://www.tumblr.com/logout")],
+      ["Wikipedia", get("https://en.wikipedia.org/w/index.php?title=Special:UserLogout")],
+      ["Yahoo", get("https://login.yahoo.com/config/login?.src=fpctx&logout=1&.direct=1&.done=https://www.yahoo.com/")],
+      ["YouTube", post("https://www.youtube.com", { action_logout: "1" }, true)],
+      ["X / Twitter", get("https://x.com/logout")],
+      ["Reddit", get("https://www.reddit.com/logout")],
+      ["LinkedIn", get("https://www.linkedin.com/m/logout/")],
+      ["Pinterest", get("https://www.pinterest.com/logout/")],
+      ["Quora", get("https://www.quora.com/logout")],
+      ["Slack", get("https://slack.com/signout")],
+      ["Discord", get("https://discord.com/api/v9/auth/logout")], // often blocked
+      ["Twitch", get("https://www.twitch.tv/logout")],
+      ["Vimeo", get("https://vimeo.com/log_out")],
+      ["SoundCloud", get("https://soundcloud.com/logout")],
+      ["DeviantArt", post("https://www.deviantart.com/users/logout")],
+      ["Roblox", post("https://auth.roblox.com/v2/logout")],
+      ["WordPress.com", get("https://wordpress.com/wp-login.php?action=logout")],
+      ["Linode", get("https://cloud.linode.com/logout")],
+      ["DigitalOcean", get("https://cloud.digitalocean.com/logout")],
+      ["Heroku", get("https://id.heroku.com/logout")],
+      ["Notion", get("https://www.notion.so/logout")],
+      ["Figma", get("https://www.figma.com/logout")],
+      ["Canva", get("https://www.canva.com/logout")],
+      ["Adobe", get("https://www.adobe.com/go/gnav_logout")],
+      ["Zoom", get("https://zoom.us/logout")],
+      ["Coursera", get("https://www.coursera.org/logout")],
+      ["Udemy", get("https://www.udemy.com/user/logout/")],
+      ["Medium", get("https://medium.com/m/signout")],
+      ["Stack Overflow", get("https://stackoverflow.com/users/logout")],
+      ["Hacker News", get("https://news.ycombinator.com/logout")],
+    ];
+
+    // ========== UI Logic ==========
+    let okCount = 0;
+    let errorCount = 0;
+    let isRunning = false;
+
+    function updateStats() {
+      document.getElementById("okCount").textContent = okCount;
+      document.getElementById("errorCount").textContent = errorCount;
+    }
+
+    function buildList() {
+      const list = document.getElementById("sitelist");
+      list.innerHTML = "";
+      document.getElementById("totalCount").textContent = sites.length;
+
+      sites.forEach((site, index) => {
+        if (!site || !site.length) return;
+
+        const name = site[0];
+        const action = site[1];
+
+        const li = document.createElement("li");
+        li.id = "site-" + index;
+
+        const favicon = document.createElement("img");
+        favicon.className = "favicon";
+        favicon.alt = "";
+        favicon.loading = "lazy";
+
+        const nameNode = document.createElement("span");
+        nameNode.className = "name";
+        nameNode.textContent = name;
+
+        const statusNode = document.createElement("span");
+        statusNode.className = "status pending";
+        statusNode.textContent = "—";
+
+        li.appendChild(favicon);
+        li.appendChild(nameNode);
+        li.appendChild(statusNode);
+        list.appendChild(li);
+
+        // Try to set favicon (best effort)
+        try {
+          // We don't know the final URL yet, so set a placeholder
+          favicon.src = "https://www.google.com/s2/favicons?domain=example.com&sz=32";
+        } catch (e) {}
+      });
+    }
+
+    function startLogout() {
+      if (isRunning) return;
+      isRunning = true;
+
+      const btn = document.getElementById("startBtn");
+      btn.disabled = true;
+      btn.textContent = "Running...";
+
+      okCount = 0;
+      errorCount = 0;
+      updateStats();
+
+      sites.forEach((site, index) => {
+        if (!site || !site.length) return;
+
+        const name = site[0];
+        const action = site[1];
+        const li = document.getElementById("site-" + index);
+        const statusNode = li.querySelector(".status");
+        const favicon = li.querySelector(".favicon");
+
+        statusNode.textContent = "...";
+        statusNode.className = "status running";
+
+        const success = () => {
+          statusNode.textContent = "OK";
+          statusNode.className = "status ok";
+          okCount++;
+          updateStats();
+        };
+
+        const error = () => {
+          statusNode.textContent = "error";
+          statusNode.className = "status error";
+          errorCount++;
+          updateStats();
+        };
+
+        // Execute the logout action
+        const url = action(success, error);
+
+        // Update favicon with real domain
+        if (url) {
+          try {
+            const domain = extractDomain(url);
+            favicon.src = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
+          } catch (e) {}
+        }
+      });
+
+      // Re-enable button after a delay (requests are fire-and-forget)
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = "Run Again";
+        isRunning = false;
+      }, 4000);
+    }
+
+    // Build the list on load (but don't auto-start)
+    window.onload = buildList;
+  </script>
+</body>
+</html>
